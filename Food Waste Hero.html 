@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Food Waste Hero</title>
+    <meta name="claude:search"
+        content="Nederlandse quiz over voedselverspilling met tien vragen. Je kiest per vraag een antwoord en krijgt een score en uitslag met tips. Frisse groene stijl, werkt op telefoon en computer, ook in donkere modus.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <style>
+        :root {
+            --bg: #eaf7ed;
+            --card: #ffffff;
+            --text: #23452c;
+            --muted: #5d7a65;
+            --primary: #268447;
+            --primary-dark: #176333;
+            --option: #edf6ef;
+            --option-hover: #dcf0e1;
+            --track: #d5e8da;
+            --shadow: 0 8px 30px rgba(35, 69, 44, .15);
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #112015;
+                --card: #1b2f21;
+                --text: #e3f2e7;
+                --muted: #9bb8a3;
+                --primary: #4cc27a;
+                --primary-dark: #7ddba0;
+                --option: #243a2b;
+                --option-hover: #2d4936;
+                --track: #2d4936;
+                --shadow: 0 8px 30px rgba(0, 0, 0, .4);
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #112015;
+            --card: #1b2f21;
+            --text: #e3f2e7;
+            --muted: #9bb8a3;
+            --primary: #4cc27a;
+            --primary-dark: #7ddba0;
+            --option: #243a2b;
+            --option-hover: #2d4936;
+            --track: #2d4936;
+            --shadow: 0 8px 30px rgba(0, 0, 0, .4);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 24px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: var(--card);
+            padding: 32px 28px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 2rem;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: .9rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .progress {
+            height: 10px;
+            background: var(--track);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--primary), #7ddba0);
+            border-radius: 99px;
+            transition: width .35s ease;
+        }
+
+        h2.question-title {
+            font-size: 1.3rem;
+            margin: 0 0 16px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            font: inherit;
+            color: inherit;
+            background: var(--option);
+            border: 2px solid transparent;
+            padding: 14px 16px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background .15s, transform .15s, border-color .15s;
+        }
+
+        .option:hover {
+            background: var(--option-hover);
+            transform: translateY(-1px);
+        }
+
+        .option:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--option-hover);
+        }
+
+        .letter {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .nav {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        button.btn {
+            font: inherit;
+            font-weight: 600;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+        }
+
+        button.btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        button.btn:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        button.btn.ghost {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        button.btn.ghost:hover {
+            background: var(--option);
+        }
+
+        button.btn[hidden] {
+            display: none;
+        }
+
+        .result {
+            text-align: center;
+            animation: pop .4s ease;
+        }
+
+        .result h2 {
+            font-size: 1.7rem;
+            margin: 12px 0 8px;
+            color: var(--primary);
+        }
+
+        .score-ring {
+            --pct: 0;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--primary) calc(var(--pct) * 1%), var(--track) 0);
+        }
+
+        .score-ring span {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            background: var(--card);
+            display: grid;
+            place-items: center;
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .score-ring small {
+            font-size: .9rem;
+            font-weight: 400;
+            color: var(--muted);
+        }
+
+        .result a {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .result .btn {
+            margin-top: 18px;
+        }
+
+        @keyframes pop {
+            from {
+                opacity: 0;
+                transform: scale(.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 18px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+        <h1>🌱 Food Waste Hero</h1>
+        <p class="subtitle">Test hoe goed jij omgaat met voedselverspilling!</p>
+
+        <section id="quiz">
+            <div class="progress-info">
+                <span id="step">Vraag 1 van 10</span>
+                <span id="points"></span>
+            </div>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                <div class="progress-bar" id="bar"></div>
+            </div>
+
+            <h2 class="question-title" id="title"></h2>
+            <div class="options" id="options"></div>
+
+            <div class="nav">
+                <button type="button" class="btn ghost" id="back" hidden>← Vorige</button>
+            </div>
+        </section>
+
+        <section id="result" class="result" aria-live="polite"></section>
+    </main>
+
+    <script>
+        // Antwoorden staan altijd van beste (3 punten) naar slechtste (1 punt).
+        const QUESTIONS = [
+            {
+                q: "Wat doe je met groente- en fruitresten, zoals schillen?",
+                a: ["Ik gebruik ze opnieuw, bijvoorbeeld voor bouillon.", "Ik gooi ze in de GFT-bak.", "Ik gooi ze in de restafvalbak."]
+            },
+            {
+                q: "Wat doe je met eten dat bijna over de datum is?",
+                a: ["Ik eet het zo snel mogelijk op.", "Ik kijk of het nog goed is.", "Ik gooi het weg."]
+            },
+            {
+                q: "Hoeveel eten schep je op je bord?",
+                a: ["Ik schep precies genoeg op.", "Ik schep soms te veel op.", "Ik schep altijd veel op."]
+            },
+            {
+                q: "Wat doe je met oud brood?",
+                a: ["Ik maak er bijvoorbeeld tosti’s van.", "Ik geef het aan iemand anders.", "Ik gooi het weg."]
+            },
+            {
+                q: "Wat doe je met restjes van het avondeten?",
+                a: ["Ik eet ze de volgende dag op.", "Ik bewaar ze soms.", "Ik gooi ze weg."]
+            },
+            {
+                q: "Hoe vaak gooi je eten weg?",
+                a: ["Bijna nooit.", "Soms.", "Vaak."]
+            },
+            {
+                q: "Wat doe je als je te veel eten hebt gekocht?",
+                a: ["Ik vries het in.", "Ik probeer het snel op te eten.", "Ik gooi het weg."]
+            },
+            {
+                q: "Hoe bewaar je jouw eten?",
+                a: ["Ik bewaar het op de juiste plek.", "Ik laat het soms buiten de koelkast staan.", "Ik let niet op hoe ik het bewaar."]
+            },
+            {
+                q: "Wat doe je met fruit dat een beetje bruin is geworden?",
+                a: ["Ik gebruik het voor een smoothie.", "Ik eet het op als het nog goed is.", "Ik gooi het weg."]
+            },
+            {
+                q: "Maak je een boodschappenlijstje voordat je gaat winkelen?",
+                a: ["Ja, altijd.", "Soms.", "Nee, nooit."]
+            }
+        ];
+
+        const RESULTS = [
+            {
+                min: 25, emoji: "🏆", title: "Je bent een Food Waste Hero!",
+                text: "Geweldig gedaan! Je gaat heel bewust om met voedsel en helpt voedselverspilling te verminderen. Blijf zo doorgaan en inspireer anderen!",
+                link: "https://www.milieucentraal.nl/minder-afval/voedselverspilling/",
+                linkText: "Meer tips om anderen te inspireren"
+            },
+            {
+                min: 18, emoji: "🌱", title: "Je bent er bijna!",
+                text: "Goed bezig! Je maakt al bewuste keuzes, maar er zijn nog dingen die je kunt verbeteren. Help elkaar en leer bewuster met eten omgaan, dan ben je binnenkort ook een echte Food Waste Hero!",
+                link: "https://www.milieucentraal.nl/minder-afval/voedselverspilling/",
+                linkText: "Klik hier voor tips tegen voedselverspilling"
+            },
+            {
+                min: 0, emoji: "🌍", title: "Je kunt nog veel leren!",
+                text: "Geen zorgen! Iedereen kan leren om minder eten te verspillen. Begin met kleine stapjes, want elke stap helpt!",
+                link: "https://www.voedingscentrum.nl/nl/thema/duurzaam-eten/voedselverspilling-voorkomen.aspx",
+                linkText: "Klik hier om meer te leren over voedselverspilling"
+            }
+        ];
+
+        const MAX_SCORE = QUESTIONS.length * 3;
+        const answers = new Array(QUESTIONS.length).fill(null); // opgeslagen punten per vraag
+        let current = 0;
+
+        const $ = id => document.getElementById(id);
+
+        function render() {
+            const item = QUESTIONS[current];
+            $("step").textContent = `Vraag ${current + 1} van ${QUESTIONS.length}`;
+            $("title").textContent = item.q;
+            $("bar").style.width = `${(current / QUESTIONS.length) * 100}%`;
+            document.querySelector(".progress").setAttribute("aria-valuenow", current);
+            $("back").hidden = current === 0;
+
+            $("options").innerHTML = item.a.map((text, j) => {
+                const value = 3 - j;
+                const selected = answers[current] === value ? " selected" : "";
+                return `<button type="button" class="option${selected}" data-value="${value}">
+      <span class="letter">${String.fromCharCode(65 + j)}</span><span>${text}</span>
+    </button>`;
+            }).join("");
+        }
+
+        function choose(value) {
+            answers[current] = value;
+            if (current < QUESTIONS.length - 1) {
+                current++;
+                render();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            const score = answers.reduce((sum, v) => sum + v, 0);
+            const r = RESULTS.find(r => score >= r.min);
+            const pct = Math.round((score / MAX_SCORE) * 100);
+
+            $("quiz").hidden = true;
+            $("result").innerHTML = `
+    <div class="score-ring" style="--pct:${pct}">
+      <span><div>${score}<small> / ${MAX_SCORE}</small></div></span>
+    </div>
+    <h2>${r.emoji} ${r.title}</h2>
+    <p>${r.text}</p>
+    <p><a href="${r.link}" target="_blank" rel="noopener">${r.linkText}</a></p>
+    <button type="button" class="btn" id="again">Opnieuw proberen</button>`;
+            $("again").addEventListener("click", reset);
+        }
+
+        function reset() {
+            answers.fill(null);
+            current = 0;
+            $("result").innerHTML = "";
+            $("quiz").hidden = false;
+            render();
+        }
+
+        $("options").addEventListener("click", e => {
+            const btn = e.target.closest(".option");
+            if (btn) choose(Number(btn.dataset.value));
+        });
+        $("back").addEventListener("click", () => {
+            if (current > 0) { current--; render(); }
+        });
+
+        render();
+    </script>
+
+</body>
+
+</html>
